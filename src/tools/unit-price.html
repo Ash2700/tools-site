@@ -1,0 +1,55 @@
+<!--meta
+{"title": "單價比較", "description": "不同容量、不同包裝哪個划算？輸入價格與容量，自動算出每單位價格並標出最便宜的選項。", "category": "日常", "order": 61}
+-->
+<div class="panel">
+  <div class="row">
+    <div><label for="unit">容量單位（各選項請用同一種單位）</label>
+      <select id="unit"><option value="g">公克（g）</option><option value="ml">毫升（ml）</option><option value="個">個／包／片</option><option value="張">張／抽</option></select></div>
+    <div><label for="base">換算基準（每多少單位）</label>
+      <select id="base"><option value="1">每 1 單位</option><option value="100" selected>每 100 單位</option><option value="1000">每 1000 單位</option></select></div>
+  </div>
+  <h3>選項 A</h3>
+  <div class="row">
+    <div><label for="p1">價格（元）</label><input id="p1" type="number" inputmode="decimal" value="89"></div>
+    <div><label for="q1">每件容量</label><input id="q1" type="number" inputmode="decimal" value="500"></div>
+    <div><label for="n1">件數</label><input id="n1" type="number" inputmode="numeric" value="1" min="1"></div>
+  </div>
+  <h3>選項 B</h3>
+  <div class="row">
+    <div><label for="p2">價格（元）</label><input id="p2" type="number" inputmode="decimal" value="159"></div>
+    <div><label for="q2">每件容量</label><input id="q2" type="number" inputmode="decimal" value="1000"></div>
+    <div><label for="n2">件數</label><input id="n2" type="number" inputmode="numeric" value="1" min="1"></div>
+  </div>
+  <h3>選項 C（可留空）</h3>
+  <div class="row">
+    <div><label for="p3">價格（元）</label><input id="p3" type="number" inputmode="decimal" value="399"></div>
+    <div><label for="q3">每件容量</label><input id="q3" type="number" inputmode="decimal" value="500"></div>
+    <div><label for="n3">件數</label><input id="n3" type="number" inputmode="numeric" value="6" min="1"></div>
+  </div>
+  <div class="result" id="out"></div>
+</div>
+<section class="explain">
+  <h2>怎麼比較才準？</h2>
+  <p>單價＝總價 ÷（每件容量 × 件數）。例如 1000 ml 賣 159 元，每 100 ml 是 159 ÷ 1000 × 100 ＝ 15.9 元；6 瓶 500 ml 賣 399 元，總容量 3000 ml，每 100 ml 只要 13.3 元。</p>
+  <p>比較時所有選項要用同一種單位：公斤請換成 1000 公克、公升換成 1000 毫升；衛生紙可用「抽數 × 包數」比較。大包裝雖然單價低，但若用不完或過期，實際上不一定比較省。</p>
+</section>
+<script>
+function calc() {
+  const unit = document.getElementById("unit").value, base = num("base");
+  const items = [];
+  ["A", "B", "C"].forEach((name, i) => {
+    const p = num("p" + (i + 1)), q = num("q" + (i + 1));
+    const nRaw = num("n" + (i + 1)), n = Number.isFinite(nRaw) ? nRaw : 1;
+    if (p > 0 && q > 0 && n > 0) items.push({ name, p, total: q * n, u: p / (q * n) * base });
+  });
+  const out = document.getElementById("out");
+  if (items.length < 2) { out.textContent = "請至少輸入兩個選項的價格與容量"; return; }
+  const sorted = [...items].sort((a, b) => a.u - b.u), best = sorted[0], worst = sorted[sorted.length - 1];
+  const rows = items.map(it =>
+    `<dt>選項 ${it.name}${it === best ? "（最划算）" : ""}</dt><dd>每 ${fmt(base)} ${unit} ${fmt(it.u, 2)} 元（共 ${fmt(it.total, 2).replace(/\.00$/, "")} ${unit}）</dd>`).join("");
+  const save = (1 - best.u / worst.u) * 100;
+  out.innerHTML = `<div>最划算</div><div class="big">選項 ${best.name}：每 ${fmt(base)} ${unit} ${fmt(best.u, 2)} 元</div>
+    <dl>${rows}<dt>比最貴的選項便宜</dt><dd>${fmt(save, 1)}%</dd></dl>`;
+}
+bindAll(calc);
+</script>

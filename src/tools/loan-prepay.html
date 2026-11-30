@@ -1,0 +1,51 @@
+<!--meta
+{"title": "貸款提前還款試算", "description": "房貸、信貸提前還一筆本金能省多少利息？比較「月付金不變、縮短年限」與「年限不變、降低月付」兩種方式。", "category": "理財", "order": 12}
+-->
+<div class="panel">
+  <div class="row">
+    <div><label for="bal">目前剩餘本金（萬元）</label><input id="bal" type="number" inputmode="decimal" value="800" min="0"></div>
+    <div><label for="rate">年利率（%）</label><input id="rate" type="number" inputmode="decimal" value="2.185" step="0.001" min="0"></div>
+  </div>
+  <div class="row">
+    <div><label for="years">剩餘年限（年）</label><input id="years" type="number" inputmode="decimal" value="25" min="0.1" max="50"></div>
+    <div><label for="extra">提前還款金額（萬元）</label><input id="extra" type="number" inputmode="decimal" value="100" min="0"></div>
+  </div>
+  <div class="row">
+    <div><label for="fee">提前清償違約金（%，沒有填 0）</label><input id="fee" type="number" inputmode="decimal" value="0" step="0.1" min="0"></div>
+  </div>
+  <div class="result" id="out"></div>
+</div>
+<section class="explain">
+  <h2>怎麼算的？</h2>
+  <p>以本息平均攤還計算。原本每月還款 = 本金 × r ×(1+r)<sup>n</sup> ÷ ((1+r)<sup>n</sup> − 1)，r 為月利率、n 為剩餘月數。提前還款後本金減少，有兩種重新攤還方式：</p>
+  <p><b>月付金不變、縮短年限：</b>每月照舊繳，本金還得更快，省下的利息通常最多。<br><b>年限不變、降低月付：</b>用剩餘本金與原本的月數重新計算月付金，每月負擔變輕。</p>
+  <p>部分銀行在綁約期內提前還款會收取違約金（常見為還款金額的 0.5%～1%），本工具會從省下的利息中扣除。實際條件請以貸款契約與銀行試算為準。</p>
+</section>
+<script>
+const pmt = (P, r, n) => r === 0 ? P / n : P * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
+function simulate(P, r, pay) { // returns {months, interest}
+  let bal = P, interest = 0, m = 0;
+  while (bal > 0.005 && m < 1200) { const i = bal * r; interest += i; bal = bal + i - pay; m++; if (bal < 0) bal = 0; }
+  return { months: m, interest };
+}
+const ym = (m) => `${Math.floor(m / 12)} 年 ${m % 12} 個月`;
+function calc() {
+  const P = num("bal") * 10000, r = num("rate") / 100 / 12, N = Math.round(num("years") * 12);
+  const X = num("extra") * 10000, feeRate = (num("fee") || 0) / 100;
+  const out = document.getElementById("out");
+  if (!(P > 0) || !(N > 0) || !(r >= 0) || !(X >= 0)) { out.textContent = "請輸入有效數值"; return; }
+  if (X >= P) { out.innerHTML = `<div class="big">可一次清償</div><dl><dt>省下全部剩餘利息</dt><dd>${fmt(pmt(P, r, N) * N - P)} 元</dd></dl>`; return; }
+  const pay = pmt(P, r, N), origInt = pay * N - P, P2 = P - X, fee = X * feeRate;
+  const a = simulate(P2, r, pay), saveA = origInt - a.interest - fee;
+  const pay2 = pmt(P2, r, N), intB = pay2 * N - P2, saveB = origInt - intB - fee;
+  out.innerHTML = `<div>原本每月還款 ${fmt(pay)} 元，剩餘利息 ${fmt(origInt)} 元</div>
+    <h3>方式一：月付金不變、縮短年限</h3>
+    <div class="big">省 ${fmt(saveA)} 元</div>
+    <dl><dt>新還款期間</dt><dd>${ym(a.months)}（提早 ${ym(N - a.months)}）</dd><dt>新剩餘利息</dt><dd>${fmt(a.interest)} 元</dd></dl>
+    <h3>方式二：年限不變、降低月付</h3>
+    <div class="big">省 ${fmt(saveB)} 元</div>
+    <dl><dt>新每月還款</dt><dd>${fmt(pay2)} 元（每月少 ${fmt(pay - pay2)} 元）</dd><dt>新剩餘利息</dt><dd>${fmt(intB)} 元</dd>
+    ${fee ? `<dt>違約金</dt><dd>${fmt(fee)} 元（已扣除）</dd>` : ""}</dl>`;
+}
+bindAll(calc);
+</script>

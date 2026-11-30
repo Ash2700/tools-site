@@ -20,8 +20,6 @@ Live at https://ash2700.github.io/tools-site/ — deployed by `.github/workflows
 - Do not touch `src/static/google*.html` (Search Console verification).
 
 ## Tool backlog (pick from the top, remove when done)
-- 單價比較（不同容量哪個划算）
-- 貸款提前還款試算
 - 機車/汽車燃料稅與牌照稅計算（需查證當年度官方稅額表）
 - 每月記帳預算分配（50/30/20 法則）
 - 容量換算（毫升/公升/杯/大匙/小匙/加侖）
@@ -32,3 +30,5 @@ Live at https://ash2700.github.io/tools-site/ — deployed by `.github/workflows
 - 油耗換算（公里/公升 ↔ 公升/百公里 ↔ 英里/加侖）
 - 加權平均／成績平均計算（學分加權、GPA 換算）
 - 百分比計算機（A 是 B 的幾 %、加減成數、反推原價）
+- 信用卡分期利率換算（手續費制分期 → 實際年利率 APR）
+- 圓形/矩形面積與體積計算（地坪、水桶容量、混凝土方數）
