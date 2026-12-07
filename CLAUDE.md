@@ -20,8 +20,6 @@ Live at https://ash2700.github.io/tools-site/ — deployed by `.github/workflows
 - Do not touch `src/static/google*.html` (Search Console verification).
 
 ## Tool backlog (pick from the top, remove when done)
-- 機車/汽車燃料稅與牌照稅計算（需查證當年度官方稅額表）
-- 每月記帳預算分配（50/30/20 法則）
 - 容量換算（毫升/公升/杯/大匙/小匙/加侖）
 - 羅馬數字轉換（阿拉伯數字↔羅馬數字）
 - 速度換算（公里/時、英里/時、公尺/秒、節）
@@ -32,3 +30,5 @@ Live at https://ash2700.github.io/tools-site/ — deployed by `.github/workflows
 - 百分比計算機（A 是 B 的幾 %、加減成數、反推原價）
 - 信用卡分期利率換算（手續費制分期 → 實際年利率 APR）
 - 圓形/矩形面積與體積計算（地坪、水桶容量、混凝土方數）
+- 世界時區換算（台灣時間 ↔ 各國城市時間，含日光節約）
+- 油漆用量估算（牆面坪數/平方公尺 → 需要幾加侖油漆）

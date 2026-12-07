@@ -1,0 +1,50 @@
+<!--meta
+{"title": "50/30/20 記帳預算分配", "description": "輸入每月實領薪水，依 50/30/20 法則算出必要支出、想要支出與儲蓄各該分配多少，也可自訂比例並檢查目前開銷是否超標。", "category": "理財", "order": 15}
+-->
+<div class="panel">
+  <div class="row">
+    <div><label for="income">每月實領收入（元）</label><input id="income" type="number" inputmode="numeric" value="45000"></div>
+  </div>
+  <h3>分配比例（%）</h3>
+  <div class="row">
+    <div><label for="r1">必要支出（需要）</label><input id="r1" type="number" inputmode="decimal" value="50"></div>
+    <div><label for="r2">想要支出（享受）</label><input id="r2" type="number" inputmode="decimal" value="30"></div>
+    <div><label for="r3">儲蓄與投資</label><input id="r3" type="number" inputmode="decimal" value="20"></div>
+  </div>
+  <h3>目前實際每月花費（選填，用來檢查）</h3>
+  <div class="row">
+    <div><label for="a1">必要支出（元）</label><input id="a1" type="number" inputmode="numeric" value="25000"></div>
+    <div><label for="a2">想要支出（元）</label><input id="a2" type="number" inputmode="numeric" value="12000"></div>
+  </div>
+  <div class="result" id="out"></div>
+</div>
+<section class="explain">
+  <h2>什麼是 50/30/20 法則？</h2>
+  <p>把每月<strong>實領收入</strong>（扣掉勞健保、勞退自提後真正入帳的金額）分成三份：50% 給「需要」——房租或房貸、水電瓦斯、伙食、交通、保險、最低還款等不付會出問題的開銷；30% 給「想要」——聚餐、旅遊、購物、訂閱服務等可以省的開銷；20% 給「儲蓄」——緊急預備金、投資、提前還債。</p>
+  <p>計算方式：各類預算＝月收入 × 比例。例如月收入 45,000 元：需要 22,500 元、想要 13,500 元、儲蓄 9,000 元，一年可存 108,000 元。若填入實際花費，儲蓄＝收入 − 需要 − 想要，並與目標比較。</p>
+  <p>比例可依情況調整：房租較高的雙北上班族可改成 60/20/20；想加速存錢可用 50/20/30。重點是先存再花，並讓三個比例加總為 100%。</p>
+</section>
+<script>
+function calc() {
+  const inc = num("income"), r = [num("r1"), num("r2"), num("r3")];
+  const out = document.getElementById("out");
+  if (!(inc > 0)) { out.textContent = "請輸入每月收入"; return; }
+  if (r.some(x => !(x >= 0))) { out.textContent = "請輸入三個比例"; return; }
+  const sum = r[0] + r[1] + r[2];
+  if (Math.abs(sum - 100) > 0.001) { out.textContent = `三個比例加總為 ${fmt(sum, 1)}%，請調整為 100%`; return; }
+  const b = r.map(x => inc * x / 100);
+  let html = `<div>每月儲蓄目標</div><div class="big">${fmt(b[2])} 元</div>
+    <dl><dt>必要支出（${fmt(r[0], 1)}%）</dt><dd>${fmt(b[0])} 元，每天約 ${fmt(b[0] / 30)} 元</dd>
+    <dt>想要支出（${fmt(r[1], 1)}%）</dt><dd>${fmt(b[1])} 元，每天約 ${fmt(b[1] / 30)} 元</dd>
+    <dt>儲蓄與投資（${fmt(r[2], 1)}%）</dt><dd>${fmt(b[2])} 元，一年 ${fmt(b[2] * 12)} 元</dd>`;
+  const a1 = num("a1"), a2 = num("a2");
+  if (a1 >= 0 && a2 >= 0) {
+    const save = inc - a1 - a2, diff = (x, t) => x > t ? `超出 ${fmt(x - t)} 元` : `剩 ${fmt(t - x)} 元`;
+    html += `<dt>實際必要支出</dt><dd>${fmt(a1)} 元（${fmt(a1 / inc * 100, 1)}%，${diff(a1, b[0])}）</dd>
+      <dt>實際想要支出</dt><dd>${fmt(a2)} 元（${fmt(a2 / inc * 100, 1)}%，${diff(a2, b[1])}）</dd>
+      <dt>實際可儲蓄</dt><dd>${fmt(save)} 元（${fmt(save / inc * 100, 1)}%）${save >= b[2] ? "，已達儲蓄目標" : `，距目標還差 ${fmt(b[2] - save)} 元`}</dd>`;
+  }
+  out.innerHTML = html + "</dl>";
+}
+bindAll(calc);
+</script>

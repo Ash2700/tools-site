@@ -1,0 +1,61 @@
+<!--meta
+{"title": "汽機車牌照稅與燃料費計算", "description": "輸入排氣量（cc），一次算出汽車、機車每年的使用牌照稅與汽車燃料使用費，含電動車免稅說明與繳納月份。", "category": "日常", "order": 63}
+-->
+<div class="panel">
+  <div class="row">
+    <div><label for="type">車種</label>
+      <select id="type"><option value="car" selected>自用小客車（含小客貨兩用車）</option><option value="moto">機車</option></select></div>
+    <div><label for="power">動力</label>
+      <select id="power"><option value="gas" selected>汽油</option><option value="diesel">柴油（限汽車）</option><option value="ev">純電動</option></select></div>
+    <div><label for="cc">汽缸總排氣量（cc）</label><input id="cc" type="number" inputmode="numeric" value="1798" min="1"></div>
+  </div>
+  <div class="result" id="out"></div>
+</div>
+<section class="explain">
+  <h2>稅費怎麼算？</h2>
+  <p><strong>使用牌照稅</strong>（地方稅，自用車每年 4 月 1 日～4 月 30 日繳納）依排氣量級距定額課徵。自用小客車：500 cc 以下 1,620 元、501～600 cc 2,160 元、601～1200 cc 4,320 元、1201～1800 cc 7,120 元、1801～2400 cc 11,230 元、2401～3000 cc 15,210 元、3001～4200 cc 28,220 元、4201～5400 cc 46,170 元、5401～6600 cc 69,690 元、6601～7800 cc 117,000 元、7801 cc 以上 151,200 元。機車 150 cc 以下免稅（0 元）、151～250 cc 800 元、251～500 cc 1,620 元，以上級距同小客車。</p>
+  <p><strong>汽車燃料使用費</strong>（由公路監理機關徵收，自用車與機車每年 7 月 1 日～7 月 31 日繳納）依「每月耗油量 × 12 月 × 每公升費率（汽油 2.5 元、柴油 1.5 元）」換算成各級距定額。例如自用汽油小客車 1201～1800 cc 每年 4,800 元、1801～2400 cc 每年 6,180 元；機車 51～125 cc 每年 450 元、126～250 cc 每年 600 元。</p>
+  <p>完全以電能為動力的電動汽車、電動機車，依現行規定免徵使用牌照稅至民國 119 年（2030 年）12 月 31 日止，也不必繳汽車燃料使用費。</p>
+  <p>資料依據：財政部稅務入口網「使用牌照稅」稅額表（民國 115 年更新）；汽車燃料使用費依交通部「汽車燃料使用費徵收及分配辦法」附表費額，2025～2026 年各媒體整理之級距一致。本頁為試算，實際金額以稅捐稽徵機關與監理機關寄發之繳款書為準。</p>
+</section>
+<script>
+// [上限 cc, 金額]；Infinity 表示以上
+const LIC_CAR = [[500,1620],[600,2160],[1200,4320],[1800,7120],[2400,11230],[3000,15210],[4200,28220],[5400,46170],[6600,69690],[7800,117000],[Infinity,151200]];
+const LIC_MOTO = [[150,0],[250,800],[500,1620],[600,2160],[1200,4320],[1800,7120],[Infinity,11230]];
+const FUEL_CAR_GAS = [[500,2160],[600,2880],[1200,4320],[1800,4800],[2400,6180],[3000,7200],[3600,8640],[4200,9810],[4800,11220],[5400,12180],[6000,13080],[6600,13950],[7200,14910],[8000,15720]];
+const FUEL_CAR_DIESEL = [[500,1296],[600,1728],[1200,2592],[1800,2880],[2400,3708],[3000,4320],[3600,5184],[4200,5886],[4800,6732],[5400,7308],[6000,7848],[6600,8370],[7200,8946],[8000,9432]];
+const FUEL_MOTO = [[50,300],[125,450],[250,600],[500,900],[600,1200],[1200,1800],[1800,2010]];
+function lookup(table, cc) {
+  for (let i = 0; i < table.length; i++) {
+    if (cc <= table[i][0]) {
+      const lo = i === 0 ? 0 : table[i - 1][0] + 1, hi = table[i][0];
+      return { fee: table[i][1], range: hi === Infinity ? `${fmt(lo)} cc 以上` : (i === 0 ? `${fmt(hi)} cc 以下` : `${fmt(lo)}～${fmt(hi)} cc`) };
+    }
+  }
+  return null;
+}
+function calc() {
+  const type = document.getElementById("type").value;
+  const powerEl = document.getElementById("power");
+  if (type === "moto" && powerEl.value === "diesel") powerEl.value = "gas";
+  const power = powerEl.value, cc = Math.round(num("cc"));
+  const out = document.getElementById("out");
+  const name = type === "car" ? "自用小客車" : "機車";
+  if (power === "ev") {
+    out.innerHTML = `<div>純電動${name}每年應繳</div><div class="big">0 元</div>
+      <dl><dt>使用牌照稅</dt><dd>0 元（免徵至民國 119 年 12 月 31 日）</dd><dt>汽車燃料使用費</dt><dd>0 元（不使用燃料）</dd></dl>`;
+    return;
+  }
+  if (!(cc > 0)) { out.textContent = "請輸入排氣量（cc）"; return; }
+  const lic = lookup(type === "car" ? LIC_CAR : LIC_MOTO, cc);
+  const fuel = lookup(type === "car" ? (power === "diesel" ? FUEL_CAR_DIESEL : FUEL_CAR_GAS) : FUEL_MOTO, cc);
+  const fuelText = fuel ? `${fmt(fuel.fee)} 元（${fuel.range}）` : "本頁未收錄此級距，請洽監理機關";
+  const total = lic.fee + (fuel ? fuel.fee : 0);
+  out.innerHTML = `<div>${name}・${power === "diesel" ? "柴油" : "汽油"}・${fmt(cc)} cc 每年合計${fuel ? "" : "（未含燃料費）"}</div>
+    <div class="big">${fmt(total)} 元</div>
+    <dl><dt>使用牌照稅（4 月繳）</dt><dd>${fmt(lic.fee)} 元（${lic.range}）</dd>
+    <dt>汽車燃料使用費（7 月繳）</dt><dd>${fuelText}</dd>
+    <dt>平均每月</dt><dd>${fmt(total / 12)} 元</dd></dl>`;
+}
+bindAll(calc);
+</script>
