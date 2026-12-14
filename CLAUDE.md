@@ -20,8 +20,6 @@ Live at https://ash2700.github.io/tools-site/ — deployed by `.github/workflows
 - Do not touch `src/static/google*.html` (Search Console verification).
 
 ## Tool backlog (pick from the top, remove when done)
-- 容量換算（毫升/公升/杯/大匙/小匙/加侖）
-- 羅馬數字轉換（阿拉伯數字↔羅馬數字）
 - 速度換算（公里/時、英里/時、公尺/秒、節）
 - 鞋子尺碼換算（台灣/日本公分、美國、歐洲尺碼對照）
 - 定存利息試算（整存整付／存本取息，單利與複利）
@@ -32,3 +30,5 @@ Live at https://ash2700.github.io/tools-site/ — deployed by `.github/workflows
 - 圓形/矩形面積與體積計算（地坪、水桶容量、混凝土方數）
 - 世界時區換算（台灣時間 ↔ 各國城市時間，含日光節約）
 - 油漆用量估算（牆面坪數/平方公尺 → 需要幾加侖油漆）
+- 數字轉國字大寫金額（支票、收據用 壹貳參…萬億元整）
+- 生肖星座查詢（出生年月日／民國年 → 生肖、星座）

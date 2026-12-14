@@ -1,0 +1,48 @@
+<!--meta
+{"title": "容量換算", "description": "毫升、公升、杯、大匙、小匙、米杯、加侖、液量盎司互相換算，看食譜、烘焙、泡奶粉都好用。", "category": "換算", "order": 41}
+-->
+<div class="panel">
+  <div class="row">
+    <div><label for="ml">毫升（ml／c.c.）</label><input id="ml" type="number" inputmode="decimal" value="1000"></div>
+    <div><label for="l">公升（L）</label><input id="l" type="number" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div><label for="cup">杯（量杯 240 ml）</label><input id="cup" type="number" inputmode="decimal"></div>
+    <div><label for="ricecup">米杯（電鍋量米杯 180 ml）</label><input id="ricecup" type="number" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div><label for="tbsp">大匙（15 ml）</label><input id="tbsp" type="number" inputmode="decimal"></div>
+    <div><label for="tsp">小匙／茶匙（5 ml）</label><input id="tsp" type="number" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div><label for="usgal">美制加侖（US gal）</label><input id="usgal" type="number" inputmode="decimal"></div>
+    <div><label for="ukgal">英制加侖（UK gal）</label><input id="ukgal" type="number" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div><label for="floz">美制液量盎司（fl oz）</label><input id="floz" type="number" inputmode="decimal"></div>
+    <div></div>
+  </div>
+  <div class="result" id="out"></div>
+</div>
+<section class="explain">
+  <h2>換算基準</h2>
+  <p>1 公升 ＝ 1,000 毫升；1 毫升 ＝ 1 c.c.（立方公分）。台灣食譜常用的 1 杯 ＝ 240 毫升、1 大匙 ＝ 15 毫升、1 小匙（茶匙）＝ 5 毫升，所以 1 大匙 ＝ 3 小匙、1 杯 ＝ 16 大匙。</p>
+  <p>電鍋附的量米杯 1 杯約 180 毫升（日本「一合」），和烘焙量杯不同，煮飯加水時請留意。</p>
+  <p>1 美制加侖 ＝ 3.785411784 公升；1 英制加侖 ＝ 4.54609 公升；1 美制液量盎司 ＝ 29.5735295625 毫升。在任一欄輸入，其他欄會自動換算。</p>
+</section>
+<script>
+const toMl = { ml: 1, l: 1000, cup: 240, ricecup: 180, tbsp: 15, tsp: 5, usgal: 3785.411784, ukgal: 4546.09, floz: 29.5735295625 };
+const ids = Object.keys(toMl);
+function from(src) {
+  const v = parseFloat(document.getElementById(src).value);
+  ids.forEach((id) => {
+    if (id !== src) document.getElementById(id).value = Number.isFinite(v) ? +(v * toMl[src] / toMl[id]).toPrecision(8) : "";
+  });
+  const ml = v * toMl[src];
+  document.getElementById("out").innerHTML = Number.isFinite(ml)
+    ? `<div class="big">${fmt(ml, 2).replace(/\.00$/, "")} 毫升</div><dl><dt>約等於</dt><dd>${fmt(ml / 240, 2)} 杯 ／ ${fmt(ml / 15, 1)} 大匙</dd></dl>`
+    : "請輸入數值";
+}
+ids.forEach((id) => document.getElementById(id).addEventListener("input", () => from(id)));
+from("ml");
+</script>

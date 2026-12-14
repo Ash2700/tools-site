@@ -1,0 +1,52 @@
+<!--meta
+{"title": "羅馬數字轉換", "description": "阿拉伯數字與羅馬數字（I、V、X、L、C、D、M）雙向轉換，支援 1～3999，附寫法規則說明。", "category": "換算", "order": 42}
+-->
+<div class="panel">
+  <h2 style="margin-top:0">阿拉伯數字 → 羅馬數字</h2>
+  <label for="n">數字（1～3999）</label><input id="n" type="number" inputmode="numeric" value="2026">
+  <div class="result" id="out1"></div>
+</div>
+<div class="panel">
+  <h2 style="margin-top:0">羅馬數字 → 阿拉伯數字</h2>
+  <label for="r">羅馬數字（例：MCMXCIV）</label><input id="r" type="text" autocapitalize="characters" autocomplete="off" value="XIV">
+  <div class="result" id="out2"></div>
+</div>
+<section class="explain">
+  <h2>羅馬數字規則</h2>
+  <p>基本符號：I＝1、V＝5、X＝10、L＝50、C＝100、D＝500、M＝1000。由大到小排列相加，例如 VIII＝5＋3＝8、MDC＝1000＋500＋100＝1600。</p>
+  <p>減法規則：小的符號放在大的左邊表示相減，只允許 IV（4）、IX（9）、XL（40）、XC（90）、CD（400）、CM（900）六種。同一符號最多連續寫 3 次，所以 4 寫成 IV 而不是 IIII。</p>
+  <p>標準寫法最大只能表示 3999（MMMCMXCIX），也沒有 0 和負數。本工具會檢查輸入是否為標準寫法，非標準寫法（如 IIII、VX）會提示錯誤。</p>
+</section>
+<script>
+const table = [[1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]];
+function toRoman(n) {
+  let s = "";
+  for (const [v, sym] of table) while (n >= v) { s += sym; n -= v; }
+  return s;
+}
+function fromRoman(str) {
+  const vals = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
+  let total = 0;
+  for (let i = 0; i < str.length; i++) {
+    const a = vals[str[i]], b = vals[str[i + 1]] || 0;
+    total += a < b ? -a : a;
+  }
+  return total;
+}
+function calc() {
+  const n = num("n"), o1 = document.getElementById("out1");
+  o1.innerHTML = Number.isInteger(n) && n >= 1 && n <= 3999
+    ? `<div class="big">${toRoman(n)}</div><dl><dt>拆解</dt><dd>${table.reduce((acc, [v, sym]) => { let m = acc.m; const parts = acc.p; while (m >= v) { parts.push(sym + "(" + v + ")"); m -= v; } return { m, p: parts }; }, { m: n, p: [] }).p.join(" + ")}</dd></dl>`
+    : "請輸入 1～3999 的整數";
+  const r = document.getElementById("r").value.trim().toUpperCase(), o2 = document.getElementById("out2");
+  let msg = "請輸入羅馬數字（I、V、X、L、C、D、M）";
+  if (/^[IVXLCDM]+$/.test(r)) {
+    const v = fromRoman(r);
+    msg = v >= 1 && v <= 3999 && toRoman(v) === r
+      ? `<div class="big">${v}</div><dl><dt>標準寫法</dt><dd>${r}</dd></dl>`
+      : `不是標準羅馬數字寫法${v >= 1 && v <= 3999 ? `，你可能想輸入 ${toRoman(v)}（${v}）` : ""}`;
+  }
+  o2.innerHTML = msg;
+}
+bindAll(calc);
+</script>
