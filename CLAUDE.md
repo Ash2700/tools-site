@@ -20,8 +20,6 @@ Live at https://ash2700.github.io/tools-site/ — deployed by `.github/workflows
 - Do not touch `src/static/google*.html` (Search Console verification).
 
 ## Tool backlog (pick from the top, remove when done)
-- 速度換算（公里/時、英里/時、公尺/秒、節）
-- 鞋子尺碼換算（台灣/日本公分、美國、歐洲尺碼對照）
 - 定存利息試算（整存整付／存本取息，單利與複利）
 - 油耗換算（公里/公升 ↔ 公升/百公里 ↔ 英里/加侖）
 - 加權平均／成績平均計算（學分加權、GPA 換算）
@@ -32,3 +30,5 @@ Live at https://ash2700.github.io/tools-site/ — deployed by `.github/workflows
 - 油漆用量估算（牆面坪數/平方公尺 → 需要幾加侖油漆）
 - 數字轉國字大寫金額（支票、收據用 壹貳參…萬億元整）
 - 生肖星座查詢（出生年月日／民國年 → 生肖、星座）
+- 坪效／房價單價計算（總價 ÷ 坪數、公設比換算實際使用坪數）
+- 咖啡／手沖粉水比計算（粉量 ↔ 水量、比例 1:15 等）

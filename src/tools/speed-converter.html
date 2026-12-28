@@ -1,0 +1,49 @@
+<!--meta
+{"title": "速度換算", "description": "公里/時、英里/時、公尺/秒、節、英尺/秒互相換算，並算出跑步配速（分/公里）與跑完 1 公里、100 公里所需時間。", "category": "換算", "order": 43}
+-->
+<div class="panel">
+  <div class="row">
+    <div><label for="kmh">公里/時（km/h）</label><input id="kmh" type="number" inputmode="decimal" value="100"></div>
+    <div><label for="mph">英里/時（mph）</label><input id="mph" type="number" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div><label for="ms">公尺/秒（m/s）</label><input id="ms" type="number" inputmode="decimal"></div>
+    <div><label for="kn">節（kn，海里/時）</label><input id="kn" type="number" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div><label for="fts">英尺/秒（ft/s）</label><input id="fts" type="number" inputmode="decimal"></div>
+    <div></div>
+  </div>
+  <div class="result" id="out"></div>
+</div>
+<section class="explain">
+  <h2>換算基準</h2>
+  <p>1 英里 ＝ 1.609344 公里，所以 1 英里/時 ＝ 1.609344 公里/時。1 海里 ＝ 1.852 公里，所以 1 節 ＝ 1.852 公里/時，船舶與飛機常用。</p>
+  <p>1 公尺/秒 ＝ 3.6 公里/時（1 小時 3,600 秒 ÷ 1,000 公尺）；1 英尺 ＝ 0.3048 公尺，所以 1 英尺/秒 ＝ 1.09728 公里/時。</p>
+  <p>配速 ＝ 60 ÷ 時速（公里/時），單位為「分鐘/公里」，是跑步、健走常用的表示法。例如時速 10 公里，配速就是每公里 6 分鐘。在任一欄輸入，其他欄會自動換算。</p>
+</section>
+<script>
+const toKmh = { kmh: 1, mph: 1.609344, ms: 3.6, kn: 1.852, fts: 1.09728 };
+const ids = Object.keys(toKmh);
+function hms(minutes) {
+  const s = Math.round(minutes * 60);
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  return (h ? h + " 小時 " : "") + (h || m ? m + " 分 " : "") + sec + " 秒";
+}
+function from(src) {
+  const v = parseFloat(document.getElementById(src).value);
+  ids.forEach((id) => {
+    if (id !== src) document.getElementById(id).value = Number.isFinite(v) ? +(v * toKmh[src] / toKmh[id]).toPrecision(8) : "";
+  });
+  const kmh = v * toKmh[src];
+  const out = document.getElementById("out");
+  if (!Number.isFinite(kmh)) { out.textContent = "請輸入數值"; return; }
+  let extra = "";
+  if (kmh > 0) {
+    extra = `<dl><dt>配速</dt><dd>每公里 ${hms(60 / kmh)}</dd><dt>跑完 1 英里</dt><dd>${hms(60 * 1.609344 / kmh)}</dd><dt>行進 100 公里</dt><dd>${hms(6000 / kmh)}</dd></dl>`;
+  }
+  out.innerHTML = `<div class="big">${fmt(kmh, 2).replace(/\.00$/, "")} 公里/時</div>${extra}`;
+}
+ids.forEach((id) => document.getElementById(id).addEventListener("input", () => from(id)));
+from("kmh");
+</script>
